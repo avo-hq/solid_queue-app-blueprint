@@ -2,6 +2,7 @@ class Avo::Cards::Queues < Avo::Cards::TableCard
   self.id = "queues"
   self.label = "Queues"
   self.rows = 3
+  self.density = :tight
   self.empty_message = "No queues yet."
 
   def fields
