@@ -1,0 +1,14 @@
+<% operation = queue.paused ? "resume" : "pause" %>
+<div class="flex items-center gap-2">
+  <%= a_link avo.solid_queue_control_path(name: queue.name, operation: operation),
+    data: {turbo_method: :put, turbo_frame: "_top"}, size: :xs do %>
+    <%= operation.capitalize %>
+  <% end %>
+  <% if queue.pending.positive? %>
+    <%= a_link avo.solid_queue_control_path(name: queue.name, operation: :clear),
+      data: {turbo_method: :put, turbo_frame: "_top", turbo_confirm: "Discard all pending jobs in #{queue.name}?"},
+      size: :xs, color: :red do %>
+      Clear pending
+    <% end %>
+  <% end %>
+</div>

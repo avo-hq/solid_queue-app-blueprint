@@ -1,9 +1,9 @@
 class Avo::Actions::Retry < Avo::BaseAction
   self.name = "Retry"
 
-  def handle(query:, fields:, current_user:, resource:, **args)
-    query.each do |record|
-      record.retry
-    end
+  def handle(query:, resource:, **args)
+    query.each(&:retry)
+    succeed "Retried the selected jobs."
+    redirect_to Avo::Current.view_context.resources_path(resource: resource)
   end
 end

@@ -1,6 +1,4 @@
-class Avo::Scopes::Finished < Avo::Advanced::Scopes::BaseScope
+class Avo::Scopes::Finished < Avo::Scopes::BaseScope
   self.name = "Finished"
-  self.description = "Finished"
-  self.scope = -> { query.finished }
-  self.visible = -> { true }
+  self.scope = :finished
 end

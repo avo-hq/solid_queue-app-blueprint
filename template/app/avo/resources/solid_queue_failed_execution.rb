@@ -1,26 +1,25 @@
 class Avo::Resources::SolidQueueFailedExecution < Avo::BaseResource
-  self.includes = []
+  self.includes = [:job]
   self.model_class = "SolidQueue::FailedExecution"
-  self.authorization_policy = SolidQueue::FailedExecutionPolicy
-  TITLE_BLOCK = -> { "#{record.job.class_name} - #{record&.error.fetch("exception_class")} '#{record&.error&.fetch("message")}'" }
-  self.title = TITLE_BLOCK
-
-  self.row_controls = -> {
-    action Avo::Actions::Retry
-  }
+  self.authorization_policy = SolidQueue::OperatorPolicy
+  self.title = -> { "#{record.job.class_name}: #{record.exception_class}" }
 
   def fields
     field :id, as: :id
-    field :title, as: :text, &TITLE_BLOCK
-    field :error, as: :code, language: "javascript" do
-      if record.error.present?
-        JSON.pretty_generate(record.error.as_json)
-      end
-    end
     field :job, as: :belongs_to
+    field :queue, as: :text do
+      record.job.queue_name
+    end
+    field :exception_class, as: :text
+    field :message, as: :text
+    field :created_at, as: :date_time, name: "Failed at", sortable: true
+    field :backtrace, as: :code do
+      Array(record.backtrace).join("\n")
+    end
   end
 
   def actions
     action Avo::Actions::Retry
+    action Avo::Actions::Discard
   end
 end

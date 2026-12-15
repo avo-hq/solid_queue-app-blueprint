@@ -1,5 +1,6 @@
 class Avo::Resources::SolidQueueProcess < Avo::BaseResource
-  self.includes = []
+  self.title = :name
+  self.authorization_policy = SolidQueue::OperatorPolicy
   self.model_class = "SolidQueue::Process"
 
   def fields
@@ -8,7 +9,8 @@ class Avo::Resources::SolidQueueProcess < Avo::BaseResource
     field :last_heartbeat_at, as: :date_time
     field :supervisor_id, as: :number
     field :pid, as: :number
-    field :hostname, as: :number
-    field :metadata, as: :code
+    field :hostname, as: :text
+    field :name, as: :text, only_on: :show
+    field :metadata, as: :code, pretty_generated: true
   end
 end
