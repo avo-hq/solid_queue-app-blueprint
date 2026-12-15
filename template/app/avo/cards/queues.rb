@@ -1,16 +1,24 @@
-class Avo::Cards::Queues < Avo::Cards::PartialCard
+class Avo::Cards::Queues < Avo::Cards::TableCard
   self.id = "queues"
   self.label = "Queues"
-  self.partial = "avo/cards/queues"
+  self.rows = 3
+  self.empty_message = "No queues yet."
 
-  def queues
-    paused = SolidQueue::Pause.pluck(:queue_name).to_set
-    sizes = SolidQueue::ReadyExecution.group(:queue_name).count
-    oldest = SolidQueue::ReadyExecution.group(:queue_name).minimum(:created_at)
-
-    # A paused queue must remain resumable after its last job is cleared.
-    (SolidQueue::Queue.all.map(&:name) | paused.to_a).sort.map do |name|
-      {name: name, paused: paused.include?(name), size: sizes.fetch(name, 0), oldest: oldest[name]}
+  def fields
+    field :name, as: :text, name: "Queue"
+    field :status, as: :badge, options: {success: "Active", warning: "Paused"} do
+      record.paused ? "Paused" : "Active"
     end
+    field :pending, as: :number
+    field :oldest_wait, as: :text do
+      time_ago_in_words(record.oldest) if record.oldest
+    end
+    field :controls, as: :text, as_html: true do
+      render partial: "avo/cards/queue_controls", locals: {queue: record}
+    end
+  end
+
+  def query
+    result Avo::Resources::SolidQueueQueue.query_scope
   end
 end
