@@ -1,6 +1,4 @@
-class Avo::Scopes::Scheduled < Avo::Advanced::Scopes::BaseScope
+class Avo::Scopes::Scheduled < Avo::Scopes::BaseScope
   self.name = "Scheduled"
-  self.description = "Scheduled"
-  self.scope = -> { query.finished.invert_where }
-  self.visible = -> { true }
+  self.scope = -> { query.joins(:scheduled_execution) }
 end

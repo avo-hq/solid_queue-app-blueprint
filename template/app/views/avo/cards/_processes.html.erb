@@ -1,24 +1,19 @@
-<div class="flex-1 flex-initial mt-4 overflow-auto">
-  <table class="w-full">
+<div class="overflow-auto px-4 text-sm">
+  <table class="w-full text-left">
+    <thead><tr><th>Kind</th><th>Host</th><th>PID</th><th>Queues</th><th>Last heartbeat</th></tr></thead>
     <tbody class="divide-y">
-      <% @card.processes.each do |process| %>
-        <tr class="hover:bg-blue-50">
-          <td class="px-1 py-1">
-            <div class="ml-3">
-              <%= process.kind %>
-            </div>
-          </td>
-          <td class="px-1 py-1 text-sm text-right">
-            <div class="mr-3 flex justify-end gap-2">
-              <%= process.metadata %>
-            </div>
-          </td>
-          <td class="text-sm text-right">
-            <div class="mr-3">
-              <%= process.last_heartbeat_at %>
-            </div>
-          </td>
+      <% processes = @card.processes %>
+      <% processes.each do |process| %>
+        <tr>
+          <td class="py-2"><%= process.kind %></td>
+          <td><%= process.hostname %></td>
+          <td><%= process.pid %></td>
+          <td><%= Array(process.metadata[:queues]).join(", ").presence || "–" %></td>
+          <td><%= time_ago_in_words(process.last_heartbeat_at) %> ago</td>
         </tr>
+      <% end %>
+      <% if processes.empty? %>
+        <tr><td colspan="5" class="py-4">No processes registered.</td></tr>
       <% end %>
     </tbody>
   </table>
